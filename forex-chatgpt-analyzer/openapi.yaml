@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: Read-only Forex Analyzer
+  version: 1.0.0
+  description: >
+    Forex technical analysis using Alpha Vantage intraday data. Informational
+    only; this API does not provide personalized financial advice or place trades.
+servers:
+  - url: https://YOUR_PUBLIC_HOST
+paths:
+  /api/analyze:
+    get:
+      operationId: analyzeForexPair
+      summary: Analyze one Forex currency pair
+      description: Returns recent candles, RSI, SMA, MACD, support/resistance, and an indicator-based summary.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: Three-letter base currency code, for example EUR.
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{3}$"
+            example: EUR
+        - name: to
+          in: query
+          required: true
+          description: Three-letter quote currency code, for example USD.
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{3}$"
+            example: USD
+        - name: interval
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [1min, 5min, 15min, 30min, 60min]
+            default: 5min
+      responses:
+        "200":
+          description: Technical analysis and latest market data.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pair: { type: string }
+                  interval: { type: string }
+                  as_of: { type: string }
+                  latest_price: { type: number }
+                  indicators: { type: object, additionalProperties: true }
+                  levels: { type: object, additionalProperties: true }
+                  signal: { type: string }
+                  rationale: { type: string }
+                  candles: { type: array, items: { type: object } }
+                  disclaimer: { type: string }
+        "400":
+          description: Invalid currency pair or interval.
+        "401":
+          description: Missing or invalid API bearer token.
+        "429":
+          description: Alpha Vantage rate limit reached.
+        "502":
+          description: Upstream market data unavailable.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - BearerAuth: []
